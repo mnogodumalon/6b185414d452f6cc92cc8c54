@@ -20,6 +20,7 @@
 import type { ComponentType } from 'react';
 
 // <custom:intent-imports>
+import { IconUserPlus, IconCircleCheck, IconCalendarPlus, IconTrophy } from '@tabler/icons-react';
 // </custom:intent-imports>
 
 export interface IntentLink {
@@ -42,6 +43,10 @@ export interface IntentLink {
 
 export const INTENTS: IntentLink[] = [
   // <custom:intents>
+  { path: '/intents/teilnehmer-anmelden', label: { de: 'Teilnehmer anmelden', en: 'Register participant' }, icon: IconUserPlus, description: 'Teilnehmer zu einem Wettbewerb anmelden, bei vollem Wettbewerb auf die Warteliste' },
+  { path: '/intents/anmeldung-bestaetigen', label: { de: 'Anmeldung bestätigen', en: 'Confirm registration' }, icon: IconCircleCheck, description: 'Offene Anmeldung bestätigen und Zahlung festhalten' },
+  { path: '/intents/veranstaltung-planen', label: { de: 'Veranstaltung planen', en: 'Plan event' }, icon: IconCalendarPlus, description: 'Veranstaltung mit Ort und mehreren Wettbewerben anlegen' },
+  { path: '/intents/platzierungen-eintragen', label: { de: 'Platzierungen eintragen', en: 'Enter placements' }, icon: IconTrophy, description: 'Nach dem Wettbewerb die Platzierungen eintragen' },
   // </custom:intents>
 ];
 
@@ -52,7 +57,7 @@ export const INTENTS: IntentLink[] = [
  * purpose — a scaffold update resets it to false (self-healing if Phase 2
  * never ran).
  */
-export const INTENTS_PENDING = true;
+export const INTENTS_PENDING = false;
 
 /**
  * When the Phase-1 bundle was deployed (ISO, set by the service together with

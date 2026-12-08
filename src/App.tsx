@@ -23,6 +23,11 @@ const ToolsPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ defaul
 const FilesPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ default: m.FilesPage })));
 const PublicPagesPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ default: m.PublicPagesPage })));
 // <custom:imports>
+const IntentTeilnehmerAnmeldenPage = lazy(() => import('@/pages/intents/TeilnehmerAnmeldenPage'));
+import { DashboardSkeleton } from '@/components/DashboardStates';
+const IntentAnmeldungBestaetigenPage = lazy(() => import('@/pages/intents/AnmeldungBestaetigenPage'));
+const IntentVeranstaltungPlanenPage = lazy(() => import('@/pages/intents/VeranstaltungPlanenPage'));
+const IntentPlatzierungenEintragenPage = lazy(() => import('@/pages/intents/PlatzierungenEintragenPage'));
 // </custom:imports>
 
 // Lazy: public pages live outside <Layout> and only load on /#/public/:slug —
@@ -118,6 +123,10 @@ export default function App() {
                 <Route path="dateien/:appId/:identifier" element={<FilesPage />} />
                 <Route path="oeffentliche-seiten" element={<PublicPagesPage />} />
                 {/* <custom:routes> */}
+                <Route path="intents/teilnehmer-anmelden" element={<Suspense fallback={<DashboardSkeleton />}><IntentTeilnehmerAnmeldenPage /></Suspense>} />
+                <Route path="intents/anmeldung-bestaetigen" element={<Suspense fallback={<DashboardSkeleton />}><IntentAnmeldungBestaetigenPage /></Suspense>} />
+                <Route path="intents/veranstaltung-planen" element={<Suspense fallback={<DashboardSkeleton />}><IntentVeranstaltungPlanenPage /></Suspense>} />
+                <Route path="intents/platzierungen-eintragen" element={<Suspense fallback={<DashboardSkeleton />}><IntentPlatzierungenEintragenPage /></Suspense>} />
                 {/* </custom:routes> */}
                 {/* An unknown hash (a bookmark from before a rebuild renamed the
                     flows, a mistyped link) must not be a blank page. */}

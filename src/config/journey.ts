@@ -34,6 +34,7 @@ export interface OccupancyRule {
 
 export const OCCUPANCY: Partial<Record<EntityKey, OccupancyRule>> = {
   // <custom:occupancy>
+  veranstaltungen: { from: 'beginn', to: 'ende', resource: 'ort', statusField: 'status', freeKeys: ['abgesagt'] },
   // </custom:occupancy>
 };
 
