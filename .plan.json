@@ -1,0 +1,250 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Die Anwendung verwaltet Skateboard-Veranstaltungen: Veranstaltungsorte, Veranstaltungen mit Datum, Status und Besucherzahl, Wettbewerbe je Veranstaltung nach Disziplin und Altersklasse sowie Teilnehmer und ihre Anmeldungen. Das Team meldet Teilnehmer zu Wettbewerben an, vergibt Startnummern, verfolgt Zahlung und Warteliste und trägt am Ende die Platzierungen ein. Der Überblick zeigt kommende Veranstaltungen, offene Anmeldungen und volle Wettbewerbe.",
+    "outside_users": [],
+    "roles": [
+      "Veranstaltungsorganisator",
+      "Helfer an der Anmeldung"
+    ],
+    "main_tasks": [
+      "Veranstaltung mit Ort und Wettbewerben planen",
+      "Teilnehmer zu einem Wettbewerb anmelden",
+      "Zahlung und Bestätigung der Anmeldungen verfolgen",
+      "Platzierungen nach dem Wettbewerb eintragen"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Veranstaltungsorganisator",
+        "role": "administrator",
+        "apps": [
+          "veranstaltungsorte",
+          "veranstaltungen",
+          "wettbewerbe",
+          "teilnehmer",
+          "anmeldungen"
+        ]
+      },
+      {
+        "persona": "Helfer an der Anmeldung",
+        "role": "datenverarbeitung",
+        "apps": [
+          "teilnehmer",
+          "anmeldungen",
+          "wettbewerbe",
+          "veranstaltungsorte"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "teilnehmer-anmelden",
+      "label": {
+        "de": "Teilnehmer anmelden",
+        "en": "Register participant"
+      },
+      "description": "Einen Teilnehmer zu einem Wettbewerb einer Veranstaltung anmelden. Ist der Wettbewerb voll, kommt die Anmeldung auf die Warteliste.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "anmeldungen",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "teilnehmer": "picked",
+            "wettbewerb": "picked",
+            "anmeldedatum": "derived:today",
+            "anmeldestatus": "fixed:angemeldet",
+            "zahlungsstatus": "user",
+            "haftungsausschluss": "user",
+            "bemerkung": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `teilnehmer-anmelden` — Teilnehmer anmelden\nEinen Teilnehmer zu einem Wettbewerb einer Veranstaltung anmelden. Ist der Wettbewerb voll, kommt die Anmeldung auf die Warteliste.\n\n## Your hook — import it, never rebuild what it owns\n`import { useTeilnehmerAnmeldenFlow } from '@/lib/journey/flows/TeilnehmerAnmelden';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: teilnehmer, wettbewerb), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Teilnehmer aus der Liste wählen\n2. Offenen Wettbewerb wählen\n3. Haftungsausschluss bestätigen und Zahlungsstatus setzen\n4. Anmeldung speichern\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `anmeldungen`:\n    - `teilnehmer`: from the record the user picks in this flow\n    - `wettbewerb`: from the record the user picks in this flow\n    - `anmeldedatum`: derived: today() — set it in the plan step, never ask\n    - `anmeldestatus`: fixed value `angemeldet` — set it in the plan step's values, never ask\n    - `zahlungsstatus`: the user enters it (bind it through the layer: form.field/…)\n    - `haftungsausschluss`: the user enters it (bind it through the layer: form.field/…)\n    - `bemerkung`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `teilnehmer` columns teilnehmer_nachname, teilnehmer_vorname, geburtsdatum\n- `wettbewerbe` columns bezeichnung, veranstaltung, disziplin, altersklasse, startzeit, max_teilnehmer\n\n## Checks BEFORE the write (block the submit with the message when they fail) — pass them as the hook's `check` option (fresh reads; return the message that refuses, or null): never call useJourneySubmit yourself\n- unique (field=`anmeldungen.wettbewerb`, per=`anmeldungen.teilnehmer`, status=`anmeldungen.anmeldestatus`, free=`storniert`) — message: „Dieser Teilnehmer ist für diesen Wettbewerb bereits angemeldet.“\n\n## Success page\n- the review ends with ONE button per way to finish — spread `variants={flow.actions}` onto <SummaryStep>, never write your own confirm buttons: „Anmelden“ sets anmeldestatus=angemeldet; „Auf die Warteliste setzen“ sets anmeldestatus=warteliste\n- shows: `anmeldungen.anmeldestatus`, `anmeldungen.wettbewerb`\n- next flows to offer: `anmeldung-bestaetigen`\n\n## Never write these — another flow or a tool owns them\n- `veranstaltungen.titel` (owner: intent `veranstaltung-planen`)\n- `veranstaltungen.beschreibung` (owner: intent `veranstaltung-planen`)\n- `veranstaltungen.beginn` (owner: intent `veranstaltung-planen`)\n- `veranstaltungen.ende` (owner: intent `veranstaltung-planen`)\n- `veranstaltungen.ort` (owner: intent `veranstaltung-planen`)\n- `veranstaltungen.status` (owner: intent `veranstaltung-planen`)\n- `veranstaltungen.eintrittspreis` (owner: intent `veranstaltung-planen`)\n- `veranstaltungen.max_besucher` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.bezeichnung` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.veranstaltung` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.disziplin` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.altersklasse` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.startzeit` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.max_teilnehmer` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.startgebuehr` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.regeln` (owner: intent `veranstaltung-planen`)\n- `anmeldungen.platzierung` (owner: intent `platzierungen-eintragen`)\n- `anmeldungen.startnummer` (owner: tool `startnummer-vergeben`)\n"
+    },
+    {
+      "slug": "anmeldung-bestaetigen",
+      "label": {
+        "de": "Anmeldung bestätigen",
+        "en": "Confirm registration"
+      },
+      "description": "Eine offene Anmeldung bestätigen und Zahlung festhalten.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "anmeldungen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "anmeldestatus": "user",
+            "zahlungsstatus": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `anmeldung-bestaetigen` — Anmeldung bestätigen\nEine offene Anmeldung bestätigen und Zahlung festhalten.\n\n## Your hook — import it, never rebuild what it owns\n`import { useAnmeldungBestaetigenFlow } from '@/lib/journey/flows/AnmeldungBestaetigen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `anmeldungen`: `{...flow.picks.anmeldungen.select} {...flow.pick('anmeldungen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Anmeldung mit Status angemeldet oder Warteliste wählen\n2. Neuen Status und Zahlungsstatus setzen\n3. Speichern\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `anmeldungen`:\n    - `anmeldestatus`: the user enters it (bind it through the layer: form.field/…)\n    - `zahlungsstatus`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `anmeldungen` columns teilnehmer, wettbewerb, anmeldestatus, zahlungsstatus\n\n## Success page\n- the review ends with ONE button per way to finish — spread `variants={flow.actions}` onto <SummaryStep>, never write your own confirm buttons: „Bestätigen“ sets anmeldestatus=bestaetigt; „Bestätigen und als bezahlt markieren“ sets anmeldestatus=bestaetigt, zahlungsstatus=bezahlt\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Bestätigung zurücknehmen“ sets anmeldestatus=angemeldet\n- shows: `anmeldungen.anmeldestatus`, `anmeldungen.zahlungsstatus`\n\n## Never write these — another flow or a tool owns them\n- `anmeldungen.teilnehmer` (owner: intent `teilnehmer-anmelden`)\n- `anmeldungen.wettbewerb` (owner: intent `teilnehmer-anmelden`)\n- `anmeldungen.anmeldedatum` (owner: intent `teilnehmer-anmelden`)\n- `anmeldungen.haftungsausschluss` (owner: intent `teilnehmer-anmelden`)\n- `anmeldungen.bemerkung` (owner: intent `teilnehmer-anmelden`)\n- `veranstaltungen.titel` (owner: intent `veranstaltung-planen`)\n- `veranstaltungen.beschreibung` (owner: intent `veranstaltung-planen`)\n- `veranstaltungen.beginn` (owner: intent `veranstaltung-planen`)\n- `veranstaltungen.ende` (owner: intent `veranstaltung-planen`)\n- `veranstaltungen.ort` (owner: intent `veranstaltung-planen`)\n- `veranstaltungen.status` (owner: intent `veranstaltung-planen`)\n- `veranstaltungen.eintrittspreis` (owner: intent `veranstaltung-planen`)\n- `veranstaltungen.max_besucher` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.bezeichnung` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.veranstaltung` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.disziplin` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.altersklasse` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.startzeit` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.max_teilnehmer` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.startgebuehr` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.regeln` (owner: intent `veranstaltung-planen`)\n- `anmeldungen.platzierung` (owner: intent `platzierungen-eintragen`)\n- `anmeldungen.startnummer` (owner: tool `startnummer-vergeben`)\n"
+    },
+    {
+      "slug": "veranstaltung-planen",
+      "label": {
+        "de": "Veranstaltung planen",
+        "en": "Plan event"
+      },
+      "description": "Eine Veranstaltung mit Ort anlegen und gleich mehrere Wettbewerbe dazu erfassen.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "veranstaltungen",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "titel": "user",
+            "beschreibung": "user",
+            "beginn": "user",
+            "ende": "user",
+            "ort": "picked",
+            "status": "fixed:geplant",
+            "eintrittspreis": "user",
+            "max_besucher": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        },
+        {
+          "entity": "wettbewerbe",
+          "op": "create",
+          "when": "optional",
+          "fields": {
+            "bezeichnung": "user",
+            "veranstaltung": "picked",
+            "disziplin": "user",
+            "altersklasse": "user",
+            "startzeit": "user",
+            "max_teilnehmer": "user",
+            "startgebuehr": "user",
+            "regeln": "user"
+          },
+          "multiple": true,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `veranstaltung-planen` — Veranstaltung planen\nEine Veranstaltung mit Ort anlegen und gleich mehrere Wettbewerbe dazu erfassen.\n\n## Your hook — import it, never rebuild what it owns\n`import { useVeranstaltungPlanenFlow } from '@/lib/journey/flows/VeranstaltungPlanen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: ort, veranstaltung), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Titel, Beginn, Ende und Ort wählen\n2. Eintrittspreis und maximale Besucherzahl eintragen\n3. Mehrere Wettbewerbe mit Disziplin, Altersklasse, Startzeit und Gebühr erfassen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `veranstaltungen`:\n    - `titel`: the user enters it (bind it through the layer: form.field/…)\n    - `beschreibung`: the user enters it (bind it through the layer: form.field/…)\n    - `beginn`: the user enters it (bind it through the layer: form.field/…)\n    - `ende`: the user enters it (bind it through the layer: form.field/…)\n    - `ort`: from the record the user picks in this flow\n    - `status`: fixed value `geplant` — set it in the plan step's values, never ask\n    - `eintrittspreis`: the user enters it (bind it through the layer: form.field/…)\n    - `max_besucher`: the user enters it (bind it through the layer: form.field/…)\n- creates `wettbewerbe` (only when the flow needs it) — SEVERAL per run: `flow.lists.wettbewerbe` holds the entries (add/remove/edit), render the editor's fields inside `<ListEntries list={flow.lists.wettbewerbe}>` on their own step; the plan creates one record per entry:\n    - `bezeichnung`: the user enters it (bind it through the layer: form.field/…)\n    - `veranstaltung`: from the record the user picks in this flow\n    - `disziplin`: the user enters it (bind it through the layer: form.field/…)\n    - `altersklasse`: the user enters it (bind it through the layer: form.field/…)\n    - `startzeit`: the user enters it (bind it through the layer: form.field/…)\n    - `max_teilnehmer`: the user enters it (bind it through the layer: form.field/…)\n    - `startgebuehr`: the user enters it (bind it through the layer: form.field/…)\n    - `regeln`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `veranstaltungsorte` columns ort_name, stadt, kapazitaet\n\n## Narrow these picks (the plan has no filter for them — J-3)\n- `veranstaltung` picks `veranstaltungen`, but the plan calls 'status' its status field: pass `where: { veranstaltung: r => … }` to the hook so the step offers only the records that belong here (the open ones, the ones of the picked parent) — never every record of every state\n\n## Success page\n- the review ends with ONE button per way to finish — spread `variants={flow.actions}` onto <SummaryStep>, never write your own confirm buttons: „Als geplant anlegen“ sets status=geplant; „Anlegen und bestätigen“ sets status=bestaetigt\n- shows: `veranstaltungen.titel`, `veranstaltungen.beginn`\n\n## Never write these — another flow or a tool owns them\n- `anmeldungen.teilnehmer` (owner: intent `teilnehmer-anmelden`)\n- `anmeldungen.wettbewerb` (owner: intent `teilnehmer-anmelden`)\n- `anmeldungen.anmeldedatum` (owner: intent `teilnehmer-anmelden`)\n- `anmeldungen.anmeldestatus` (owner: intent `teilnehmer-anmelden`)\n- `anmeldungen.zahlungsstatus` (owner: intent `teilnehmer-anmelden`)\n- `anmeldungen.haftungsausschluss` (owner: intent `teilnehmer-anmelden`)\n- `anmeldungen.bemerkung` (owner: intent `teilnehmer-anmelden`)\n- `anmeldungen.platzierung` (owner: intent `platzierungen-eintragen`)\n- `anmeldungen.startnummer` (owner: tool `startnummer-vergeben`)\n"
+    },
+    {
+      "slug": "platzierungen-eintragen",
+      "label": {
+        "de": "Platzierungen eintragen",
+        "en": "Enter placements"
+      },
+      "description": "Nach dem Wettbewerb die Platzierungen der Teilnehmer eintragen.",
+      "priority": "nice",
+      "writes": [
+        {
+          "entity": "anmeldungen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "platzierung": "user"
+          },
+          "multiple": true,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `platzierungen-eintragen` — Platzierungen eintragen\nNach dem Wettbewerb die Platzierungen der Teilnehmer eintragen.\n\n## Your hook — import it, never rebuild what it owns\n`import { usePlatzierungenEintragenFlow } from '@/lib/journey/flows/PlatzierungenEintragen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `anmeldungen`: `{...flow.picks.anmeldungen.select} {...flow.pick('anmeldungen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Wettbewerb wählen\n2. Bestätigte Anmeldungen des Wettbewerbs wählen\n3. Platzierung eintragen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `anmeldungen`:\n    - `platzierung`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `anmeldungen` columns teilnehmer, wettbewerb, startnummer, platzierung\n\n## Success page\n- shows: `anmeldungen.platzierung`\n\n## Never write these — another flow or a tool owns them\n- `anmeldungen.teilnehmer` (owner: intent `teilnehmer-anmelden`)\n- `anmeldungen.wettbewerb` (owner: intent `teilnehmer-anmelden`)\n- `anmeldungen.anmeldedatum` (owner: intent `teilnehmer-anmelden`)\n- `anmeldungen.anmeldestatus` (owner: intent `teilnehmer-anmelden`)\n- `anmeldungen.zahlungsstatus` (owner: intent `teilnehmer-anmelden`)\n- `anmeldungen.haftungsausschluss` (owner: intent `teilnehmer-anmelden`)\n- `anmeldungen.bemerkung` (owner: intent `teilnehmer-anmelden`)\n- `veranstaltungen.titel` (owner: intent `veranstaltung-planen`)\n- `veranstaltungen.beschreibung` (owner: intent `veranstaltung-planen`)\n- `veranstaltungen.beginn` (owner: intent `veranstaltung-planen`)\n- `veranstaltungen.ende` (owner: intent `veranstaltung-planen`)\n- `veranstaltungen.ort` (owner: intent `veranstaltung-planen`)\n- `veranstaltungen.status` (owner: intent `veranstaltung-planen`)\n- `veranstaltungen.eintrittspreis` (owner: intent `veranstaltung-planen`)\n- `veranstaltungen.max_besucher` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.bezeichnung` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.veranstaltung` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.disziplin` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.altersklasse` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.startzeit` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.max_teilnehmer` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.startgebuehr` (owner: intent `veranstaltung-planen`)\n- `wettbewerbe.regeln` (owner: intent `veranstaltung-planen`)\n- `anmeldungen.startnummer` (owner: tool `startnummer-vergeben`)\n"
+    }
+  ],
+  "public_pages": [],
+  "tools": [
+    {
+      "id": "startnummer-vergeben",
+      "purpose": "Vergibt jeder neuen Anmeldung die nächste freie Startnummer: höchste bereits vergebene Startnummer aller Anmeldungen plus 1."
+    },
+    {
+      "id": "veranstaltungen-abschliessen",
+      "purpose": "Setzt bestätigte Veranstaltungen, deren Ende vorbei ist, auf Abgeschlossen."
+    }
+  ],
+  "covered_by_platform": [
+    {
+      "wish": "Teilnehmerlisten pro Wettbewerb als Tabelle",
+      "feature": "csv_json_export"
+    },
+    {
+      "wish": "Anmeldungen je Status oder Wettbewerb zählen",
+      "feature": "distribution_view"
+    },
+    {
+      "wish": "Veranstaltungsorte und Teilnehmer pflegen",
+      "feature": "record_form"
+    },
+    {
+      "wish": "Änderungen nachvollziehen",
+      "feature": "record_history"
+    }
+  ],
+  "ownership": {
+    "anmeldungen": {
+      "teilnehmer": "intent:teilnehmer-anmelden",
+      "wettbewerb": "intent:teilnehmer-anmelden",
+      "anmeldedatum": "intent:teilnehmer-anmelden",
+      "anmeldestatus": "intent:anmeldung-bestaetigen",
+      "zahlungsstatus": "intent:anmeldung-bestaetigen",
+      "haftungsausschluss": "intent:teilnehmer-anmelden",
+      "bemerkung": "intent:teilnehmer-anmelden",
+      "platzierung": "intent:platzierungen-eintragen",
+      "startnummer": "tool:startnummer-vergeben"
+    },
+    "veranstaltungen": {
+      "titel": "intent:veranstaltung-planen",
+      "beschreibung": "intent:veranstaltung-planen",
+      "beginn": "intent:veranstaltung-planen",
+      "ende": "intent:veranstaltung-planen",
+      "ort": "intent:veranstaltung-planen",
+      "status": "tool:veranstaltungen-abschliessen",
+      "eintrittspreis": "intent:veranstaltung-planen",
+      "max_besucher": "intent:veranstaltung-planen"
+    },
+    "wettbewerbe": {
+      "bezeichnung": "intent:veranstaltung-planen",
+      "veranstaltung": "intent:veranstaltung-planen",
+      "disziplin": "intent:veranstaltung-planen",
+      "altersklasse": "intent:veranstaltung-planen",
+      "startzeit": "intent:veranstaltung-planen",
+      "max_teilnehmer": "intent:veranstaltung-planen",
+      "startgebuehr": "intent:veranstaltung-planen",
+      "regeln": "intent:veranstaltung-planen"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Kommende Veranstaltungen nach Beginn",
+      "Anmeldungen mit Status angemeldet oder Warteliste",
+      "Offene Zahlungen",
+      "Wettbewerbe mit Anzahl Anmeldungen im Verhältnis zur maximalen Teilnehmerzahl"
+    ],
+    "hints": [
+      "Abgesagte und abgeschlossene Veranstaltungen ausblenden",
+      "Stornierte Anmeldungen nicht mitzählen"
+    ],
+    "views": [],
+    "writes": [],
+    "wishes": []
+  }
+}

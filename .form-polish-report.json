@@ -1,0 +1,44 @@
+{
+  "entities": {
+    "Veranstaltungsorte": {
+      "placeholders_set": 9,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Reine Stammdaten ohne Datums- oder Preisfelder, daher keine Formeln und keine sinnvollen Standardwerte."
+    },
+    "Veranstaltungen": {
+      "placeholders_set": 7,
+      "defaults_keys": [
+        "beginn",
+        "status"
+      ],
+      "computed_keys": [
+        "max_besucher",
+        "_veranstaltung_dauer_stunden"
+      ],
+      "reason": "Die maximale Besucherzahl wird aus der Kapazität des Veranstaltungsorts übernommen und die Dauer in Stunden aus Beginn und Ende berechnet; ein Gesamtpreis ist nicht berechenbar, da keine Ticketmenge existiert."
+    },
+    "Wettbewerbe": {
+      "placeholders_set": 0,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Keine Formel, da kein Datumspaar und keine Menge mit Preis über applookup berechenbar ist; Startgebühr und Eintrittspreis sind unabhängig."
+    },
+    "Teilnehmer": {
+      "placeholders_set": 7,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Reine Stammdaten ohne numerische Felder oder Preise, daher keine Formeln und keine sinnvollen Standardwerte."
+    },
+    "Anmeldungen": {
+      "placeholders_set": 6,
+      "defaults_keys": [
+        "anmeldedatum",
+        "anmeldestatus",
+        "zahlungsstatus"
+      ],
+      "computed_keys": [],
+      "reason": "Keine Formel, da es keine Menge oder Dauer gibt, mit der die Startgebühr aus dem Wettbewerb multipliziert werden könnte."
+    }
+  }
+}

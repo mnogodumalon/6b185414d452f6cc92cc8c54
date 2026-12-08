@@ -1,0 +1,35 @@
+{
+  "pages": {
+    "en": {
+      "Alles bezahlt": "All paid",
+      "Alles erledigt — keine offenen Einträge.": "All done — no open items.",
+      "Als Nächstes: {0} am {1}{2}.": "Next up: {0} on {1}{2}.",
+      "Anmeldung bestätigen": "Confirm registration",
+      "Anmeldungen offen / Warteliste": "Registrations open / waitlist",
+      "Auf der Warteliste: {0}.": "On the waitlist: {0}.",
+      "Bestätigen": "Confirm",
+      "Kommende Veranstaltungen": "Upcoming events",
+      "Neue Anmeldungen kommen auf die Warteliste": "New registrations go to the waitlist",
+      "Neue Veranstaltung": "New event",
+      "Nichts geplant": "Nothing planned",
+      "Noch Plätze frei": "Spots still available",
+      "Noch keine Wettbewerbe geplant.": "No competitions planned yet.",
+      "Noch keine kommende Veranstaltung geplant.": "No upcoming event planned yet.",
+      "Nächste: {0}": "Next: {0}",
+      "Offene Anmeldungen": "Open registrations",
+      "Offene Zahlungen": "Open payments",
+      "Platzierungen eintragen": "Enter placements",
+      "Plätze frei": "spots available",
+      "Teilnehmer anmelden": "Register participant",
+      "Veranstaltung planen": "Plan event",
+      "Volle Wettbewerbe": "Full competitions",
+      "Wettbewerbe nach Auslastung": "Competitions by capacity",
+      "Zahlung noch ausstehend": "Payment still pending",
+      "Zahlung offen": "Payment pending",
+      "Zahlung prüfen": "Check payment",
+      "auf der Warteliste": "on the waitlist",
+      "voll": "full"
+    }
+  },
+  "v": 1
+}

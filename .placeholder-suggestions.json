@@ -1,0 +1,39 @@
+{
+  "VeranstaltungsorteDialog.tsx": {
+    "ort_name": "z. B. Skatepark Süd",
+    "strasse": "z. B. Hafenstraße",
+    "hausnummer": "z. B. 12a",
+    "plz": "z. B. 50667",
+    "stadt": "z. B. Köln",
+    "kapazitaet": "z. B. 250",
+    "ansprechperson_vorname": "z. B. Lena",
+    "ansprechperson_nachname": "z. B. Becker",
+    "ort_email": "z. B. info@skatepark.de"
+  },
+  "VeranstaltungenDialog.tsx": {
+    "titel": "z. B. Skate Jam 2026",
+    "beschreibung": "Was erwartet die Gäste?",
+    "beginn": "Wann startet die Veranstaltung?",
+    "ende": "Wann endet die Veranstaltung?",
+    "ort": "Welcher Veranstaltungsort?",
+    "eintrittspreis": "z. B. 12,50",
+    "max_besucher": "z. B. 200"
+  },
+  "TeilnehmerDialog.tsx": {
+    "teilnehmer_vorname": "z. B. Anna",
+    "teilnehmer_nachname": "z. B. Müller",
+    "teilnehmer_email": "z. B. anna@beispiel.de",
+    "geburtsdatum": "Wann ist die Geburt?",
+    "teilnehmer_stadt": "z. B. Berlin",
+    "team_sponsor": "z. B. Skate Crew Berlin",
+    "notfall_name": "z. B. Maria Müller"
+  },
+  "AnmeldungenDialog.tsx": {
+    "teilnehmer": "Wer nimmt teil?",
+    "wettbewerb": "Welcher Wettbewerb?",
+    "anmeldedatum": "Wann war die Anmeldung?",
+    "startnummer": "z. B. 42",
+    "platzierung": "z. B. 3",
+    "bemerkung": "Notizen zur Anmeldung"
+  }
+}
